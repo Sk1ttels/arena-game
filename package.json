@@ -1,7 +1,7 @@
 {
   "name": "arena-game",
   "productName": "Арена",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "main": "main.js",
   "desktopName": "arena-game.desktop",
@@ -28,6 +28,8 @@
       "preload.js",
       "index.html",
       "three.min.js",
+      "lang.js",
+      "online.js",
       "three-LICENSE.txt",
       "icon.png",
       "icon-192.png",

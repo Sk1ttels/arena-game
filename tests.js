@@ -162,6 +162,30 @@ const SHOTS = {
   icon: `Object.assign(mods, { skin: 0, weapon: 0, color: 0, back: 0, aura: 1 }); menu(); overlay.hidden = true; for (let i = 0; i < 60; i++) draw(.05); player.face = .6; cam.set(0, 1.9, 3.7); look.set(0, 1.2, 0); draw(0); const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), n = canvas.height; g.drawImage(canvas, (canvas.width - n) / 2, 0, n, n, 0, 0, 512, 512); c.style = 'position:fixed;left:0;top:0;z-index:9'; document.body.append(c)`,
   menu: `mods.skin = 7; menuPlace = 0; menu(); for (let i = 0; i < 60; i++) draw(.05)`,
 };
+// Англійська: обходить екрани й шукає написи, що лишилися українською
+const ENGLISH = `(async () => { muted = true; const cyr = /[а-яіїєґ]/i, left = new Set(), tick = () => new Promise(r => setTimeout(r));
+  const scan = async () => { await tick(); const it = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (it.nextNode()) { const n = it.currentNode; if (!n.parentElement.closest('script,style,[data-raw]') && cyr.test(n.data)) left.add(n.data); } };
+  const say = t => { if (cyr.test(tr(t))) left.add(t); };
+  for (let i = 0; i < SKINS.length; i++) { chooseClass(i); await scan(); } menu(); await scan();
+  save.wins = { 'Лицар': 0, 'Робот': 4 }; for (const i of [0, 4]) { chooseClass(i); await scan(); } mods.pet = 'wolf';
+  for (const f of [shop, relics, pets, goals, settings, cases, modes, () => recipes(menu), offerDeal]) { start(); if (f === offerDeal) for (let i = 0; i < 25; i++) { offerDeal(); await scan(); } else { menu(); f(); await scan(); } }
+  save.coins = 1e6; menu(); shop(); await scan(); relics(); await scan(); pets(); await scan(); cases(); openCase(); await scan(); spin.finish(); spin.onfinish(); await scan();
+  for (const m of WEAPONS) { mods.weapon = WEAPONS.indexOf(m); start(); player.level = 11; player.xp = player.need; levelUp(); await scan(); say(m.name); }
+  for (let k = 0; k < 150; k++) { start(); offer('Рівень героя ' + k, 'Вибери вміння', .5, k % 4); await scan(); }
+  start(); player.level = 4; player.xp = player.need; levelUp(); await scan(); for (const k in SUPERS) { say(SUPERS[k][0]); say(SUPERS[k][1]); }
+  for (let i = 1; i <= STAGES.length; i++) { start(); stage3(i); run(30); await scan(); say(STAGES[i - 1].name + '. Забери скриню!'); }
+  for (let i = 0; i < 9; i++) { start(); bossPlace = { x: player.x, y: player.y }; bossDown = true; chests = []; shrine = null; update(1/60); await scan(); }
+  for (const k in EVENTS) { start(); time = 60; EVENTS[k](); await scan(); }
+  for (const t of TASKS) { start(); time = 40; task = t(); task.from = task.count(); task.end = time + task.time; draw(1/60); await scan(); }
+  for (const t in { ...BOSS_NAMES, ...MOB_NAMES }) { say(nameOf(t)); say('Тебе здолав'); say('снаряд (' + nameOf(t) + ')'); say('приземлення (' + nameOf(t) + ')'); }
+  for (const k in ITEMS) { say(ITEMS[k][0]); say(ITEMS[k][2]); } for (const k in GUNS) { say(GUNS[k][0]); say(GUNS[k][0] + '! Епічна знахідка, уже на твоїй зброї'); say(GUNS[k][0] + ' у тебе вже є. Повернуто 200 монет'); } for (const k in GOALS) say(GOALS[k][0]);
+  for (const k in DROPS) say(DROPS[k][0]); for (const k in RIDES) { say(RIDES[k].name + ' неподалік! Підійди, щоб осідлати'); say('Верхи: ' + RIDES[k].name + '!'); start(); player.ride = { kind: k, left: 5, wait: 0, fire: 0 }; draw(1/60); await scan(); }
+  for (const n of [1, 2, 3, 5]) say('Розшук: ' + '★'.repeat(n) + (n === 1 ? ' Мисливці вже в дорозі' : n === 2 ? ' Шукай схованку!' : n === 5 ? ' Ти ворог номер один!' : ''));
+  for (const k in ULTS) { say(ULTS[k].name + ' ★★'); say('Пощастило! ' + ULTS[k].name); say('Пробіл: ' + ULTS[k].name + '!'); say(ULTS[k].name + ' 45%'); }
+  for (const t of ['Погоню скинуто! +90 монет і предмет', 'Погоню скинуто! +90 монет', 'Сумка повна: +200 монет', '👹 Угода з кров’ю повертає сили!', '+10 монет', '1.2к', '3.4М!', 'Орда і міні-боси: Король огрів, Титан!', 'Орда наближається!', 'Король огрів і Титан', 'Королів: 3', 'Вони йдуть по тебе', 'Господар цього світу', 'Серія 200! +20 монет і еліксир', 'Завдання виконано! +50 монет', 'Гнів арени: 2! +200 монет', 'Тебе ніхто не дістає! Тиск арени: 2', 'Володаря повалено знову! +2000 монет', 'Володар повернувся', 'Ще лютіший', 'Вівтар захоплено!', 'Нагорода щонайменше рідкісна', 'Скриня боса!', 'Нагорода щонайменше епічна', 'Володар лютує!', 'Остання фаза!', 'Клавіші 1-4: постав вежу за еліксир!', 'Фенікс воскресив тебе!', 'без жодної рани · тиск 2', '⚔️ 5, гнів арени 3', 'До боса: 20, Володар через 6:20', 'Боси вже близько, гнів арени 2', 'Рекорди зараз недоступні. Спробуй пізніше', 'ПЕРЕМОГА!', 'Виклик дня: Велетні і Мудрість', 'Полювання почалося!', 'Темний вівтар пропонує угоду', 'З’явився вівтар! Постій у колі', 'Король огрів, фаза 2 з 3']) say(t);
+  start(); player.bag = ['claw', 'belt']; time = 333; togglePause(); await scan(); resume(); player.wrath = 2; player.finalCame = true; player.killer = 'снаряд (маг)'; player.daily = 5; player.skillUp = 2; kills = 1000; player.streak = 5; draw(1/60); await scan(); gameOver(); await scan();
+  start(); time = 500; player.victory = 'now'; run(5); await scan();
+  return left.size ? 'LEFT ' + left.size + '\\n' + [...left].join('\\n') : 'OK english'; })()`;
 // Телефон: справжні дотики двома пальцями через протокол браузера
 async function touches(w) {
   const d = w.webContents.debugger; d.attach('1.3'); await d.sendCommand('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -195,11 +219,12 @@ app.whenReady().then(async () => {
   const live = mode === 'live' || mode === 'cost', [sw, sh] = (process.env.SIZE || '1280x720').split('x').map(Number), w = new BrowserWindow({ width: live ? 2476 : sw, height: live ? 1354 : sh, show: false, fullscreenable: false, useContentSize: true, webPreferences: { backgroundThrottling: false, offscreen: true } });
   w.webContents.on('console-message', (...a) => { const m = a[0].message ?? a[2]; if (/error/i.test(m)) console.log('CONSOLE', m); });
   await w.loadFile(process.env.PAGE || path.join(__dirname, 'index.html'), process.env.TOUCH || mode === 'touch' ? { search: 'touch' } : {});
+  await w.webContents.executeJavaScript(`localStorage.setItem('arena-lang', '${process.env.ARENA_LANG || (mode === 'en' ? 'en' : 'uk')}')`); await new Promise(r => { w.webContents.once('did-finish-load', r); w.webContents.reload(); });
   const js = c => w.webContents.executeJavaScript(`(() => { try { return eval(${JSON.stringify(c)}) } catch (e) { return 'FAIL ' + e.stack } })()`).then(r => typeof r === 'string' && console.log(r));
   await js(helpers + ';0');
   await js('frame = () => 0; 0'); await new Promise(r => setTimeout(r, 200));
   if (mode === 'touch') { await touches(w); return app.quit(); }
-  await js(mode === 'logic' ? LOGIC : mode === 'bal' ? BAL(+arg) : mode === 'late' ? LATE(+arg) : mode === 'god' ? GOD(+arg) : mode === 'hunt' ? HUNT(+arg) : mode === 'daily' ? DAILY(+arg) : mode === 'sound' ? SOUND : mode === 'cost' ? COST : mode === 'profile' ? PROFILE : live ? LIVE : '(() => {' + SHOTS[arg] + '})();0');
+  await js(mode === 'en' ? ENGLISH : mode === 'logic' ? LOGIC : mode === 'bal' ? BAL(+arg) : mode === 'late' ? LATE(+arg) : mode === 'god' ? GOD(+arg) : mode === 'hunt' ? HUNT(+arg) : mode === 'daily' ? DAILY(+arg) : mode === 'sound' ? SOUND : mode === 'cost' ? COST : mode === 'profile' ? PROFILE : live ? LIVE : '(() => {' + SHOTS[arg] + '})();0');
   if (mode === 'shot') { await new Promise(r => setTimeout(r, 400)); fs.writeFileSync(path.join(out, arg + '.png'), (await w.webContents.capturePage()).toPNG()); }
   app.quit();
 }).catch(e => { console.log('FAIL', e.stack); app.exit(1); });

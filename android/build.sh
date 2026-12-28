@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 tools=$(ls -d "$ANDROID_HOME"/build-tools/3[4-9]* | sort -V | tail -1); jar=$(ls -d "$ANDROID_HOME"/platforms/android-3[4-9]/android.jar | sort -V | tail -1)
 out=dist/android; rm -rf "$out"; mkdir -p "$out"/{assets,classes,res/mipmap-xxxhdpi,dex}
-cp index.html three.min.js three-LICENSE.txt icon.png icon-192.png manifest.webmanifest "$out/assets/"; cp icon-192.png "$out/res/mipmap-xxxhdpi/icon.png"
+cp index.html three.min.js lang.js online.js three-LICENSE.txt icon.png icon-192.png manifest.webmanifest "$out/assets/"; cp icon-192.png "$out/res/mipmap-xxxhdpi/icon.png"
 "$tools/aapt2" compile --dir "$out/res" -o "$out/res.zip"
 "$tools/aapt2" link -I "$jar" --manifest android/AndroidManifest.xml --version-name "$1" --version-code "$2" -A "$out/assets" -o "$out/raw.apk" "$out/res.zip"
 javac --release 11 -encoding UTF-8 -cp "$jar" -d "$out/classes" android/src/ua/arena/game/*.java

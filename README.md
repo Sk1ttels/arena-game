@@ -2,7 +2,9 @@
 
 3D-гра на виживання: орди ворогів, боси, 11 класів героїв, 7 світів, ульти й супервміння. На сьомій хвилині приходить Володар Арени.
 
-**Грати в браузері:** https://sk1ttels.github.io/arena-game/
+**Грати в браузері:** https://sk1ttels.github.io/arena-game/ · **У Telegram:** [@OrbitWWbot](https://t.me/OrbitWWbot?startapp=g_arena)
+
+**English:** a free 3D survival game with hordes, bosses, 11 heroes and 7 worlds. [Play in your browser](https://sk1ttels.github.io/arena-game/), no download needed. The game switches to English automatically, or press EN in the menu.
 
 ![Бій](docs/fight.png)
 ![Боси](docs/bosses.png)
@@ -16,7 +18,7 @@
 | Windows | [Arena-Windows.exe](https://github.com/Sk1ttels/arena-game/releases/latest/download/Arena-Windows.exe) |
 | Linux (Ubuntu, Debian, Mint) | [Arena-Linux.deb](https://github.com/Sk1ttels/arena-game/releases/latest/download/Arena-Linux.deb) |
 
-Інтернет для гри не потрібен. Windows і Android можуть попередити про невідомого видавця, бо програма не з магазину.
+Інтернет для гри не потрібен, лише таблиця рекордів працює тільки на сайті. Windows і Android можуть попередити про невідомого видавця, бо програма не з магазину.
 
 ## На телефоні в браузері
 
