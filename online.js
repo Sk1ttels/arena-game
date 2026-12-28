@@ -71,9 +71,12 @@ const online = (() => {
       quiet(() => { tg.ready(); tg.expand(); });
       if (can('7.7')) quiet(() => tg.disableVerticalSwipes()); // джойстик не згортає гру
       if (can('6.1')) quiet(() => { tg.setHeaderColor('#120a1e'); tg.BackButton.onClick(() => { if (state === 'play') togglePause(); else if (state === 'shop') menu(); else location.href = HOME; }); tg.BackButton.show(); });
+      if (can('8.0')) quiet(() => tg.onEvent('fullscreenChanged', () => setFull(tg.isFullscreen)));
       if (can('8.0') && /^(android|ios)/.test(tg.platform)) quiet(() => tg.requestFullscreen());
     };
     document.head.append(sdk);
   }
-  return { site, inside, begin, finish, sparks, share, board, clear };
+  // Повний екран у Telegram вмикає сам Telegram (версія 8.0+); інакше гра пробує звичайний спосіб
+  const full = () => { if (!tg?.isVersionAtLeast('8.0')) return false; if (tg.isFullscreen) tg.exitFullscreen(); else tg.requestFullscreen(); return true; };
+  return { site, inside, full, begin, finish, sparks, share, board, clear };
 })();
