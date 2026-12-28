@@ -54,6 +54,10 @@
         "Name": "Арена",
         "Comment": "3D-гра на виживання"
       }
+    },
+    "deb": {
+      "afterInstall": "linux/after-install.sh",
+      "afterRemove": "linux/after-remove.sh"
     }
   }
 }
