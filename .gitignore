@@ -1,2 +1,4 @@
 node_modules/
 arena-heroes.html
+dist/
+*.jks

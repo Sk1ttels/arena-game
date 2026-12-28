@@ -1,7 +1,7 @@
 {
   "name": "arena-game",
   "productName": "Арена",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "main": "main.js",
   "desktopName": "arena-game.desktop",
@@ -10,5 +10,45 @@
   },
   "devDependencies": {
     "electron": "^45.8.2"
+  },
+  "description": "3D-гра на виживання",
+  "homepage": "https://sk1ttels.github.io/arena-game/",
+  "author": {
+    "name": "Sk1ttels",
+    "email": "157233130+Sk1ttels@users.noreply.github.com"
+  },
+  "build": {
+    "appId": "ua.arena.game",
+    "productName": "Арена",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "three.min.js",
+      "three-LICENSE.txt",
+      "icon.png",
+      "icon-192.png",
+      "manifest.webmanifest"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png",
+      "executableName": "Arena",
+      "artifactName": "Arena-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": "always"
+    },
+    "linux": {
+      "target": "deb",
+      "icon": "icon.png",
+      "category": "Game",
+      "executableName": "arena-game",
+      "artifactName": "Arena-Linux.${ext}"
+    }
   }
 }
