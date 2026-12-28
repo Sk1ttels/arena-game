@@ -9,6 +9,10 @@
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Арена</title>
+<meta name="description" content="Арена: безкоштовна 3D-гра на виживання в браузері. Орди ворогів, боси, 11 героїв, 7 світів. Arena: a free 3D survival game in your browser.">
+<link rel="canonical" href="https://sk1ttels.github.io/arena-game/">
+<meta property="og:type" content="website"><meta property="og:title" content="Арена / Arena: 3D-гра на виживання"><meta property="og:description" content="Орди, боси, 11 героїв, 7 світів. Скільки протримаєшся? Free 3D survival game, no download.">
+<meta property="og:url" content="https://sk1ttels.github.io/arena-game/"><meta property="og:image" content="https://sk1ttels.github.io/arena-game/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; overflow: hidden; background: #e9b98a; color: #fff8ec; font-family: system-ui, sans-serif; user-select: none; }
@@ -102,7 +106,7 @@
   .menu #text { order: -1; display: none; } .menu #about { display: block; } #about { display: none; font-size: 14px; line-height: 1.45; opacity: .92; }
   .menu #skins { flex-direction: column; gap: 5px; } .menu #skins div { justify-content: space-between; background: #ffffff14; border-radius: 7px; } .menu #skins span { width: auto; font-size: 14px; } .menu #skins button { padding: 5px 14px; }
   .menu #wallet { position: absolute; right: 3%; top: 4.2%; display: flex; gap: 10px; } #wallet span { padding: 9px 16px; border-radius: 22px; font-weight: 700; background: #160d24d0; border: 1px solid #ffffff24; }
-  #wallet .full, #wallet #melodix { padding: 9px 16px; font-size: 16px; font-weight: 700; color: #fff8ec; background: #160d24d0; border: 1px solid #ffffff24; border-radius: 22px; } #wallet .full:hover, #wallet #melodix:hover { border-color: #ffd166; color: #ffd166; } #overlay:not(.menu) #wallet .full, #overlay:not(.menu) #wallet #melodix { display: none; }
+  #wallet .full, #wallet #melodix, #wallet #lang { padding: 9px 16px; font-size: 16px; font-weight: 700; color: #fff8ec; background: #160d24d0; border: 1px solid #ffffff24; border-radius: 22px; } #wallet .full:hover, #wallet #melodix:hover, #wallet #lang:hover { border-color: #ffd166; color: #ffd166; } #overlay:not(.menu) #wallet .full, #overlay:not(.menu) #wallet #melodix { display: none; }
   .menu #faces { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; gap: 8px; }
   #faces button { position: relative; padding: 0; width: 74px; height: 90px; overflow: hidden; border-radius: 10px; border: 3px solid #ffffff38; background: #2a1a3a; transition: transform .15s; }
   #faces button:hover { transform: translateY(-6px); } #faces button.on { transform: translateY(-10px); border-color: #ffd166; box-shadow: 0 0 24px #ffb03a90; }
@@ -145,6 +149,10 @@
   @media (max-width: 1050px) { .menu #side { width: 260px; padding: 12px; } .menu #buttons { width: 230px; } #faces button { width: 58px; height: 72px; } #cards { width: 236px; bottom: 90px; } }
   @media (max-width: 700px) and (min-height: 480px) { #overlay.menu { overflow: auto; display: flex; flex-direction: column; justify-content: flex-start; padding: 16px 12px 24px; } .menu #title, .menu #buttons, .menu #side, .menu #faces, .menu #wallet, .menu #hints { position: static; transform: none; width: 100%; } .menu #bottom { margin-top: 38vh; display: flex; flex-direction: column; } .menu #faces { flex-wrap: wrap; justify-content: center; } .menu #hints { display: none; } #cards { right: 12px; bottom: 140px; } #skillbar { bottom: 90px; } }
   @media (max-height: 640px) { .menu #side { top: 74px; padding: 12px; gap: 7px; } #stats h2 { font-size: 22px; margin-bottom: 4px; } .menu #buttons button { padding: 7px 16px; } .menu #buttons button:first-child { padding: 11px 20px; } }
+  /* Рекорди гравців */
+  .board form { display: flex; gap: 8px; } .board input { font: inherit; font-size: 17px; width: 220px; padding: 10px 14px; color: #fff8ec; background: #160d24; border: 1px solid #ffffff40; border-radius: 10px; user-select: text; -webkit-user-select: text; } .board form button { padding: 10px 18px; }
+  .board .rows { width: min(620px, 92vw); display: grid; gap: 5px; } .board .rows > div { display: grid; grid-template-columns: 34px 1fr auto auto 58px; gap: 12px; align-items: center; padding: 8px 14px; text-align: left; border-radius: 9px; background: #160d24c8; } .board .rows span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .board .rows .me { box-shadow: inset 0 0 0 2px #ffd166; }
+  .in-telegram #hud, .in-telegram #overlay { top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) !important; }
   /* Телефон: джойстик під великим пальцем ліворуч, круглі кнопки праворуч */
   #stick, #pause, #turn { display: none; }
   @media (orientation: portrait) { .touch #turn:not(.off) { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; font-size: 19px; background: radial-gradient(#3a2452, #120a1e); } #turn b { font-size: 30px; } #turn i { width: 74px; height: 128px; margin-bottom: 26px; border: 5px solid #ffd166; border-radius: 15px; animation: turn 2.2s ease-in-out infinite; } }
@@ -182,6 +190,8 @@
 <div id="stick"><i></i></div>
 <div id="turn"><i></i><b>Поверни телефон</b><span>Гра горизонтальна. Торкнися екрана, і він спробує повернутися сам</span></div>
 <script src="three.min.js"></script>
+<script src="lang.js"></script>
+<script src="online.js"></script>
 <script>
 // Телефон чи планшет: інше керування і легша графіка. ?touch в адресі вмикає це і на комп'ютері
 const touch = /[?&]touch\b/.test(location.search) || matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -1670,6 +1680,7 @@ function settings() {
     card('Звуки', 'sound', 'Гучність пострілів і вибухів', percent(opt.sound), louder(opt.sound)), card('Музика', 'music', 'Гучність музики', percent(opt.music), louder(opt.music)),
     card('Цифри шкоди', 'numbers', 'Числа над ворогами', onOff(opt.numbers), !opt.numbers), card('Трясіння', 'shake', 'Камера здригається від ударів', onOff(opt.shake), !opt.shake),
     card('Графіка', 'fine', 'Густа трава, промені, м’які тіні', opt.fine ? 'Неймовірна' : 'Швидка', !opt.fine),
+    ...(paused ? [] : [['Мова', () => setLang(LANG === 'en' ? 'uk' : 'en'), { icon: '🌐', tag: LANG === 'en' ? 'English' : 'Українська', text: LANG === 'en' ? 'Перемкнути на українську' : 'Switch to English', color: '#5fe07a', foot: 'Натисни, щоб змінити' }]]),
     ['Назад', paused ? () => { state = 'play'; togglePause(); } : menu]]);
   overlay.className = 'shop wide';
 }
@@ -1686,7 +1697,9 @@ const fullButton = () => { const b = document.createElement('button'); b.classNa
 globalThis.desk?.onFull(setFull); document.addEventListener('fullscreenchange', () => setFull(!!document.fullscreenElement));
 const quitButton = () => isApp ? [['Вийти', () => window.close()]] : [];
 // Посилання на Melodix лише на сайті: у застосунках (file:) його немає
-const melodixButton = () => { const b = document.createElement('button'); b.id = 'melodix'; b.textContent = '🎵 Melodix'; b.onclick = () => { location.href = '../Melodix/'; }; return b; };
+const melodixButton = () => { const b = document.createElement('button'); b.id = 'melodix'; b.textContent = '🎵 Melodix'; b.onclick = () => { if (/github\.io$|^localhost$/.test(location.hostname)) location.href = '../Melodix/'; else open('https://sk1ttels.github.io/Melodix/', '_blank', 'noopener'); }; return b; };
+
+const langButton = () => { const b = document.createElement('button'); b.id = 'lang'; b.textContent = LANG === 'en' ? 'UA' : 'EN'; b.title = LANG === 'en' ? 'Українською' : 'In English'; b.dataset.raw = ''; b.onclick = () => setLang(LANG === 'en' ? 'uk' : 'en'); return b; };
 
 let ui = 1;
 function resize() {
@@ -1730,9 +1743,9 @@ function showSkills() {
     return d;
   }));
 }
-const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+const setText = (el, text) => { if (el.raw !== text) { el.raw = text; el.textContent = tr(text); } }; // raw: напис до перекладу
 function show(title, text, options) {
-  $('banner').style.opacity = 0; $('title').textContent = title; $('skins').replaceChildren();
+  online.clear(); $('banner').style.opacity = 0; $('title').textContent = title; $('skins').replaceChildren();
   const tiled = state === 'over' || (state === 'pause' && title === 'Пауза'), lines = text.split(state === 'pause' ? /\n|   ·   / : '\n');
   $('text').className = tiled ? 'tiles' + (state === 'pause' ? ' small' : '') : '';
   if (!tiled) $('text').textContent = text;
@@ -1841,7 +1854,7 @@ function cases(message = '') {
   $('text').style.color = ''; overlay.className = 'shop cases';
 }
 function chooseClass(i) { mods.skin = i; wear(); sound('gem'); }
-const MENU_ICONS = { 'Кейси': '📦', 'Грати': '▶', 'Крамниця': '🛒', 'Реліквії': '🔮', 'Улюбленці': '🐾', 'Досягнення': '🏆', 'Налаштування': '⚙️', 'Вийти': '🚪' };
+const MENU_ICONS = { 'Кейси': '📦', 'Грати': '▶', 'Крамниця': '🛒', 'Реліквії': '🔮', 'Улюбленці': '🐾', 'Досягнення': '🏆', 'Рекорди гравців': '🥇', 'Налаштування': '⚙️', 'Вийти': '🚪' };
 // Вибір режиму після кнопки «Грати»
 const DAILY_TIME = 300, DAILY_PRIZE = 3000, today = () => new Date().toDateString();
 const RULES = [
@@ -1881,10 +1894,10 @@ function modes() {
 function menu() {
   ownMods();
   state = 'menu'; menuPlace ??= Math.floor(Math.random() * STAGES.length); nextPlace = menuPlace; reset();
-  show('Арена', '', [['Грати', modes], ['Кейси', cases], ['Крамниця', shop], ['Реліквії', relics], ['Улюбленці', pets], ['Досягнення', goals], ['Налаштування', settings], ...quitButton()]);
+  show('Арена', '', [['Грати', modes], ['Кейси', cases], ['Крамниця', shop], ['Реліквії', relics], ['Улюбленці', pets], ['Досягнення', goals], ...(online.site ? [['Рекорди гравців', online.board]] : []), ['Налаштування', settings], ...quitButton()]);
   const small = { 'Кейси': `${Object.keys(save.guns).length} з ${Object.keys(GUNS).length}`, 'Реліквії': `${save.worn.length} з 2`, 'Улюбленці': mods.pet ? PETS[mods.pet].name : '', 'Досягнення': `${Object.keys(save.done).length} з ${Object.keys(GOALS).length}` };
   for (const b of buttonsEl.children) { const name = b.textContent, icon = document.createElement('em'), note = document.createElement('small'); icon.textContent = MENU_ICONS[name]; note.textContent = small[name] || ''; b.replaceChildren(icon, name, note); }
-  $('wallet').replaceChildren(...[`💰 ${save.coins}`, `⏱ Рекорд ${formatTime(best)}`].map(t => Object.assign(document.createElement('span'), { textContent: t }))); if (canFull()) $('wallet').prepend(fullButton()); if (/^http/.test(location.protocol)) $('wallet').prepend(melodixButton());
+  $('wallet').replaceChildren(...[`💰 ${save.coins}`, `⏱ Рекорд ${formatTime(best)}`].map(t => Object.assign(document.createElement('span'), { textContent: t }))); if (canFull()) $('wallet').prepend(fullButton()); if (/^http/.test(location.protocol)) $('wallet').prepend(langButton(), ...(online.inside ? [] : [melodixButton()])); else $('wallet').prepend(langButton());
   $('hints').textContent = 'WASD, стрілки або миша: рух   ·   Shift: ривок   ·   Пробіл: ульта   ·   1-4: будівлі   ·   Esc: пауза   ·   M: звук' + (isApp ? '   ·   F11: на весь екран' : '');
   $('skins').replaceChildren(...modControls().slice(1));
   if (!portraits) paintPortraits();
@@ -1978,7 +1991,7 @@ function useRelics() {
   if (relic('feather')) grant('phoenix');
   if (relic('scroll')) { const free = Object.keys(SUPERS).filter(k => !player.supers[k]); grant(free[Math.floor(Math.random() * free.length)]); }
 }
-function start() { initAudio(); fade(); menuPlace = nextPlace = null; reset(); useRelics(); for (const q of rules.list || []) q.get?.(); clampStats(); resume(); wear(); banner(game === 2 ? `Виклик дня: ${rules.list.map(q => q.name).join(' і ')}` : hunt() ? 'Полювання почалося!' : biome().name); }
+function start() { online.begin(game); initAudio(); fade(); menuPlace = nextPlace = null; reset(); useRelics(); for (const q of rules.list || []) q.get?.(); clampStats(); resume(); wear(); banner(game === 2 ? `Виклик дня: ${rules.list.map(q => q.name).join(' і ')}` : hunt() ? 'Полювання почалося!' : biome().name); }
 
 // Уся шкода ворогам проходить тут
 const brief = v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'М' : v >= 1000 ? (v / 1000).toFixed(1) + 'к' : String(Math.max(1, Math.round(v)));
@@ -2479,12 +2492,12 @@ function nextWorld() {
 
 function gameOver() {
   state = 'over'; $('intro').getAnimations?.({ subtree: true }).forEach(a => a.cancel());
-  sound('over'); const earned = bank();
+  sound('over'); const earned = bank(), result = [time, kills], sparks = online.sparks(time); online.finish(game, time, kills, mods.mode);
   const top = game === 1 ? save.hunt : game === 2 ? save.daily.day === today() ? save.daily.best : 0 : best, record = time > top;
   if (record) { if (game === 1) save.hunt = time; else if (game === 2) Object.assign(save.daily, { day: today(), best: time }); else { best = time; try { localStorage.setItem('arena-best', best); } catch {} } store(); }
   player.ride = null; for (let i = 0; i < 6; i++) puffUp(player.x * K, player.y * K, 1.6, 0, 0.9, 0.4, 1.5);
   show(record ? 'Новий рекорд!' : 'Гру закінчено',
-    `${player.killer ? `Тебе здолав: ${player.killer}\n` : ''}Світ: ${biome().name}\nБосів переможено: ${bossKills}\nЧас: ${formatTime(time)}\nВорогів знищено: ${kills}\nРекорд: ${formatTime(Math.max(top, time))}${player.daily ? `\nВиклик дня: +${player.daily} монет` : ''}\nНайдовша серія: ${player.bestStreak}${player.wrath ? `\nГнів арени: ${player.wrath}` : ''}\nМайстерність: ${mastery(SKINS[mods.skin].name)}${player.skillUp ? ` (+${player.skillUp})` : ''}\nЗароблено монет: ${earned}\nУсього монет: ${save.coins}${newGoals.length ? `\nНові досягнення: ${newGoals.join(', ')}` : ''}`, [['Грати ще', start], ['Крамниця', () => { menu(); shop(); }], ['Змінити героя', menu]]);
+    `${player.killer ? `Тебе здолав: ${player.killer}\n` : ''}Світ: ${biome().name}\nБосів переможено: ${bossKills}\nЧас: ${formatTime(time)}\nВорогів знищено: ${kills}\nРекорд: ${formatTime(Math.max(top, time))}${player.daily ? `\nВиклик дня: +${player.daily} монет` : ''}\nНайдовша серія: ${player.bestStreak}${player.wrath ? `\nГнів арени: ${player.wrath}` : ''}\nМайстерність: ${mastery(SKINS[mods.skin].name)}${player.skillUp ? ` (+${player.skillUp})` : ''}\nЗароблено монет: ${earned}\nУсього монет: ${save.coins}${sparks ? `\nІскри Ігротеки: +${sparks} ✦` : ''}${newGoals.length ? `\nНові досягнення: ${newGoals.join(', ')}` : ''}`, [['Грати ще', start], ['📣 Поділитися', () => online.share(buttonsEl.children[1], ...result)], ['Крамниця', () => { menu(); shop(); }], ['Змінити героя', menu]]);
 }
 
 function markFallen() { overlay.classList.toggle('fallen', state === 'over' && player.hp <= 0); }
@@ -2737,7 +2750,7 @@ function drawNumbers() {
     spot.set(n.x * K, n.up, n.y * K).project(camera);
     const size = (n.crit ? 27 : 16) * (1 + (ui - 1) * 0.7) * (1 + Math.max(0, 0.12 - n.t) * 5);
     fxPen.globalAlpha = Math.min(1, (0.65 - n.t) * 4); fxPen.font = `800 ${size}px system-ui, sans-serif`; fxPen.lineWidth = n.crit ? 5 : 3.5;
-    const x = (spot.x + 1) * W / 2, y = (1 - spot.y) * H / 2, text = n.crit ? n.text + (n.text[0] === '+' ? '' : '!') : n.text;
+    const x = (spot.x + 1) * W / 2, y = (1 - spot.y) * H / 2, text = tr(n.crit ? n.text + (n.text[0] === '+' ? '' : '!') : n.text);
     fxPen.strokeText(text, x, y); fxPen.fillStyle = n.crit ? '#ffd13a' : '#fff8ec'; fxPen.fillText(text, x, y);
   }
   fxPen.globalAlpha = 1;
@@ -2956,7 +2969,7 @@ function draw(dt) {
   $('streak').hidden = player.streak < 50; setText($('streak').firstChild, `🔥 ${player.streak}`);
   $('ride').hidden = !player.ride; if (player.ride) { setText($('ride'), `${RIDES[player.ride.kind].icon} ${RIDES[player.ride.kind].name}: ${Math.ceil(player.ride.left)} с`); $('ride').style.setProperty('--p', player.ride.left / RIDE_TIME * 100 + '%'); }
   $('task').hidden = !task;
-  if (task) $('task').textContent = `${task.text}: ${Math.min(task.need, task.count() - task.from)} з ${task.need}   ·   ${Math.max(0, Math.ceil(task.end - time))} с`;
+  if (task) setText($('task'), `${task.text}: ${Math.min(task.need, task.count() - task.from)} з ${task.need}   ·   ${Math.max(0, Math.ceil(task.end - time))} с`);
   $('boss').hidden = !boss;
   if (boss) { $('boss').firstElementChild.style.width = bossHealth() + '%'; setText($('boss').lastElementChild, nameOf(boss.type) + (boss.phase ? `, фаза ${boss.phase} з 3` : '')); }
   const ready = player.charge >= 100, ult = ULTS[classUlt()].name;
