@@ -102,7 +102,7 @@
   .menu #text { order: -1; display: none; } .menu #about { display: block; } #about { display: none; font-size: 14px; line-height: 1.45; opacity: .92; }
   .menu #skins { flex-direction: column; gap: 5px; } .menu #skins div { justify-content: space-between; background: #ffffff14; border-radius: 7px; } .menu #skins span { width: auto; font-size: 14px; } .menu #skins button { padding: 5px 14px; }
   .menu #wallet { position: absolute; right: 3%; top: 4.2%; display: flex; gap: 10px; } #wallet span { padding: 9px 16px; border-radius: 22px; font-weight: 700; background: #160d24d0; border: 1px solid #ffffff24; }
-  #wallet .full { padding: 9px 16px; font-size: 16px; font-weight: 700; color: #fff8ec; background: #160d24d0; border: 1px solid #ffffff24; border-radius: 22px; } #wallet .full:hover { border-color: #ffd166; color: #ffd166; } #overlay:not(.menu) #wallet .full { display: none; }
+  #wallet .full, #wallet #melodix { padding: 9px 16px; font-size: 16px; font-weight: 700; color: #fff8ec; background: #160d24d0; border: 1px solid #ffffff24; border-radius: 22px; } #wallet .full:hover, #wallet #melodix:hover { border-color: #ffd166; color: #ffd166; } #overlay:not(.menu) #wallet .full, #overlay:not(.menu) #wallet #melodix { display: none; }
   .menu #faces { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; gap: 8px; }
   #faces button { position: relative; padding: 0; width: 74px; height: 90px; overflow: hidden; border-radius: 10px; border: 3px solid #ffffff38; background: #2a1a3a; transition: transform .15s; }
   #faces button:hover { transform: translateY(-6px); } #faces button.on { transform: translateY(-10px); border-color: #ffd166; box-shadow: 0 0 24px #ffb03a90; }
@@ -1685,6 +1685,8 @@ const setFull = on => { isFull = on; document.querySelectorAll('.full').forEach(
 const fullButton = () => { const b = document.createElement('button'); b.className = 'full'; b.append('⛶ ', document.createTextNode(fullText())); b.onclick = () => { b.blur(); toggleFull(); }; return b; };
 globalThis.desk?.onFull(setFull); document.addEventListener('fullscreenchange', () => setFull(!!document.fullscreenElement));
 const quitButton = () => isApp ? [['Вийти', () => window.close()]] : [];
+// Посилання на Melodix лише на сайті: у застосунках (file:) його немає
+const melodixButton = () => { const b = document.createElement('button'); b.id = 'melodix'; b.textContent = '🎵 Melodix'; b.onclick = () => { location.href = '../Melodix/'; }; return b; };
 
 let ui = 1;
 function resize() {
@@ -1882,7 +1884,7 @@ function menu() {
   show('Арена', '', [['Грати', modes], ['Кейси', cases], ['Крамниця', shop], ['Реліквії', relics], ['Улюбленці', pets], ['Досягнення', goals], ['Налаштування', settings], ...quitButton()]);
   const small = { 'Кейси': `${Object.keys(save.guns).length} з ${Object.keys(GUNS).length}`, 'Реліквії': `${save.worn.length} з 2`, 'Улюбленці': mods.pet ? PETS[mods.pet].name : '', 'Досягнення': `${Object.keys(save.done).length} з ${Object.keys(GOALS).length}` };
   for (const b of buttonsEl.children) { const name = b.textContent, icon = document.createElement('em'), note = document.createElement('small'); icon.textContent = MENU_ICONS[name]; note.textContent = small[name] || ''; b.replaceChildren(icon, name, note); }
-  $('wallet').replaceChildren(...[`💰 ${save.coins}`, `⏱ Рекорд ${formatTime(best)}`].map(t => Object.assign(document.createElement('span'), { textContent: t }))); if (canFull()) $('wallet').prepend(fullButton());
+  $('wallet').replaceChildren(...[`💰 ${save.coins}`, `⏱ Рекорд ${formatTime(best)}`].map(t => Object.assign(document.createElement('span'), { textContent: t }))); if (canFull()) $('wallet').prepend(fullButton()); if (/^http/.test(location.protocol)) $('wallet').prepend(melodixButton());
   $('hints').textContent = 'WASD, стрілки або миша: рух   ·   Shift: ривок   ·   Пробіл: ульта   ·   1-4: будівлі   ·   Esc: пауза   ·   M: звук' + (isApp ? '   ·   F11: на весь екран' : '');
   $('skins').replaceChildren(...modControls().slice(1));
   if (!portraits) paintPortraits();
