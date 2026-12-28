@@ -19,7 +19,7 @@
   },
   "build": {
     "appId": "ua.arena.game",
-    "productName": "Арена",
+    "productName": "Arena",
     "directories": {
       "output": "dist"
     },
@@ -41,14 +41,19 @@
     },
     "nsis": {
       "oneClick": true,
-      "createDesktopShortcut": "always"
+      "createDesktopShortcut": "always",
+      "shortcutName": "Арена"
     },
     "linux": {
       "target": "deb",
       "icon": "icon.png",
       "category": "Game",
       "executableName": "arena-game",
-      "artifactName": "Arena-Linux.${ext}"
+      "artifactName": "Arena-Linux.${ext}",
+      "desktop": {
+        "Name": "Арена",
+        "Comment": "3D-гра на виживання"
+      }
     }
   }
 }

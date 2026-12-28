@@ -31,7 +31,8 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y xvfb ./dist/Arena-Linux.deb
-          code=0; timeout 15 xvfb-run -a arena-game || code=$?
+          code=0; timeout 15 xvfb-run -a arena-game > run.log 2>&1 || code=$?
+          cat run.log; test "$code" = 124 || echo "::error::код $code: $(tail -c 1500 run.log | tr '\n' ' ')"
           test "$code" = 124
       - uses: actions/upload-artifact@v4
         with: { name: '${{ matrix.os }}', path: 'dist/Arena-*.*', if-no-files-found: error }

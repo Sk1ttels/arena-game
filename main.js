@@ -2,6 +2,7 @@ const { app, BrowserWindow, Menu, session, ipcMain } = require('electron');
 const path = require('path');
 
 let win;
+if (app.isPackaged) app.setPath('userData', path.join(app.getPath('appData'), 'Арена')); // збереження спільні з версією, запущеною з коду
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
