@@ -106,7 +106,8 @@
   .menu #text { order: -1; display: none; } .menu #about { display: block; } #about { display: none; font-size: 14px; line-height: 1.45; opacity: .92; }
   .menu #skins { flex-direction: column; gap: 5px; } .menu #skins div { justify-content: space-between; background: #ffffff14; border-radius: 7px; } .menu #skins span { width: auto; font-size: 14px; } .menu #skins button { padding: 5px 14px; }
   .menu #wallet { position: absolute; right: 3%; top: 4.2%; display: flex; gap: 10px; } #wallet span { padding: 9px 16px; border-radius: 22px; font-weight: 700; background: #160d24d0; border: 1px solid #ffffff24; }
-  #wallet .full, #wallet #melodix, #wallet #lang { padding: 9px 16px; font-size: 16px; font-weight: 700; color: #fff8ec; background: #160d24d0; border: 1px solid #ffffff24; border-radius: 22px; } #wallet .full:hover, #wallet #melodix:hover, #wallet #lang:hover { border-color: #ffd166; color: #ffd166; } #overlay:not(.menu) #wallet .full, #overlay:not(.menu) #wallet #melodix { display: none; }
+  #wallet #profile.new { color: #3a1608; background: linear-gradient(#ffe48a, #ffa52e); } #wallet #profile span { all: unset; display: inline-block; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+  #wallet #profile, #wallet .full, #wallet #melodix, #wallet #lang { padding: 9px 16px; font-size: 16px; font-weight: 700; color: #fff8ec; background: #160d24d0; border: 1px solid #ffffff24; border-radius: 22px; } #wallet .full:hover, #wallet #melodix:hover, #wallet #lang:hover { border-color: #ffd166; color: #ffd166; } #overlay:not(.menu) #wallet .full, #overlay:not(.menu) #wallet #melodix { display: none; }
   .menu #faces { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; gap: 8px; }
   #faces button { position: relative; padding: 0; width: 74px; height: 90px; overflow: hidden; border-radius: 10px; border: 3px solid #ffffff38; background: #2a1a3a; transition: transform .15s; }
   #faces button:hover { transform: translateY(-6px); } #faces button.on { transform: translateY(-10px); border-color: #ffd166; box-shadow: 0 0 24px #ffb03a90; }
@@ -254,6 +255,14 @@ const RARITIES = [
 ];
 // Межі вмінь: коли межу досягнуто, карта більше не випадає. Шкода, здоров’я і сила ульти без меж
 const LIMITS = { fireDelay: 0.1, bullets: 9, speed: 400, magnet: 600, blades: 8, pierce: 7, splash: 150, crit: 0.6, vampire: 5, regen: 9, armor: 0.45, ultRate: 3, ultChance: 0.05, towerMul: 5, elixirRate: 2.5 };
+// Відповідь арени: що краще прокачаний герой і важча складність, то швидші, зліші й розумніші вороги (0: новачок, 1: усе куплено на «Безодні»)
+const HEAT = { byMode: [0.3, 0.6, 0.8, 0.9, 1], speed: 0.35, damage: 0.5, hp: 0.5 };
+const strength = () => 0.3 * bought('damage') / 10 + 0.3 * bought('hp') / 10 + 0.15 * bought('speed') / 5 + 0.15 * mastery(SKINS[mods.skin].name) / MASTERY_MAX + 0.1 * (mods.pet ? (save.pets[mods.pet] || 0) / 3 : 0);
+const heatNow = () => Math.min(1, strength()) * HEAT.byMode[mods.mode];
+// Свіжа рана: 2.5 с після удару лікування слабше
+const healing = () => time - player.woundAt < 2.5 ? 1 - 0.75 * player.heat : 1;
+// Де герой буде за t секунд: туди цілять стрільці, павуки й кабани
+const ahead = t => player.moving ? [Math.sin(player.yaw) * player.speed * t * player.heat, Math.cos(player.yaw) * player.speed * t * player.heat] : [0, 0];
 function clampStats() {
   for (const k in LIMITS) {
     const limit = LIMITS[k] + (player.evolved?.[k] || 0);
@@ -388,7 +397,7 @@ function takeItem(k = rollItem()) {
 function updateItems(dt) {
   for (const l of loot) { l.t += dt; l.x += (player.x - l.x) * dt * 0.5; l.y += (player.y - l.y) * dt * 0.5; }
   const got = loot.find(l => l.t > 0.6 && near(l, player, 48)); if (got) { loot.splice(loot.indexOf(got), 1); takeItem(); }
-  if (has('heart')) player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.01 * dt);
+  if (has('heart')) player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.01 * healing() * dt);
   if (has('storm') && (player.stormWait -= dt) <= 0) {
     player.stormWait = 3; let left = 5;
     for (const e of enemies) if (left && e.hp > 0 && !(e.drop > 0) && near(e, player, 360)) { left--; zones.push({ kind: 'bolt', x: e.x, y: e.y, t: 0, time: 0.3 }); hit(e, player.damage * 2.5, true); }
@@ -1530,7 +1539,7 @@ function updatePet(dt) {
   const power = petPower();
   if (prey && d < prey.r + 30) { pet.wait = 0.3; blast(pet.x, pet.y, 45, player.damage * 2 * power); }
   else if (mods.pet === 'fairy') {
-    pet.wait = 4; player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.05 * power);
+    pet.wait = 4; player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.05 * power * healing());
     zones.push({ kind: 'ring', x: player.x, y: player.y, t: 0, r: 60, time: 0.5, rgb: [0.2, 1, 0.4] });
   } else if (mods.pet === 'ghost' && closest(player, 240)) {
     pet.wait = 6; zones.push({ kind: 'ring', x: player.x, y: player.y, t: 0, r: 250, time: 0.5, rgb: [0.15, 0.6, 1] });
@@ -1775,7 +1784,7 @@ function reset() {
   SKINS[mods.skin].perk(player);
   player.damage *= 1 + 0.06 * bought('damage'); player.hp += 12 * bought('hp'); player.speed *= 1 + 0.03 * bought('speed');
   const skill = 1 + 0.02 * mastery(SKINS[mods.skin].name); player.damage *= skill; player.hp = Math.round(player.hp * skill);
-  player.maxHp = player.hp;
+  player.maxHp = player.hp; player.heat = heatNow(); player.woundAt = -9;
   enemies = []; bullets = []; gems = []; particles = [];
   time = kills = bossKills = spawnTimer = slowmo = 0; numbers = []; corpses = [];
   shrine = null; nextShrine = 30; task = null; nextTask = 15;
@@ -1885,7 +1894,7 @@ function begin(kind) {
 }
 function modes() {
   state = 'shop'; const d = daily(), done = save.daily.done === today(), mine = save.daily.day === today() ? save.daily.best : 0;
-  show('Обери режим', `${SKINS[mods.skin].name}, ${WEAPONS[mods.weapon].name}. Складність: ${MODES[mods.mode].name}`, [
+  show('Обери режим', `${SKINS[mods.skin].name}, ${WEAPONS[mods.weapon].name}. Складність: ${MODES[mods.mode].name}${heatNow() >= 0.1 ? `\nГерой сильний, тож арена лютіша на ${Math.round(heatNow() * 50)}%` : ''}`, [
     ['Виживання', () => begin(0), { icon: '⚔️', tag: 'Головний режим', text: 'Орди, сім світів і Володар Арени на 7-й хвилині', color: '#ffab2e', shine: true, foot: `Рекорд: ${formatTime(best)}` }],
     ['Полювання на босів', () => begin(1), { icon: '👑', tag: 'Швидкий режим', text: 'Мало мобів, королі йдуть один за одним, Володар на 5-й хвилині', color: '#ff3d5e', foot: save.hunt ? `Рекорд: ${formatTime(save.hunt)}` : 'Ще не пробували' }],
     [`Виклик дня`, () => begin(2), { icon: '📅', tag: `${SKINS[d.skin].name} і ${WEAPONS[d.weapon].name}`, text: d.rules.map(q => `${q.name}: ${q.text}`).join('. '), color: '#4ae8ff', shine: !done, foot: `${done ? 'Сьогодні виконано' : `Протримайся 5 хвилин: +${DAILY_PRIZE} монет`}${mine ? `. Найкраще: ${formatTime(mine)}` : ''}` }],
@@ -1899,6 +1908,7 @@ function menu() {
   const small = { 'Кейси': `${Object.keys(save.guns).length} з ${Object.keys(GUNS).length}`, 'Реліквії': `${save.worn.length} з 2`, 'Улюбленці': mods.pet ? PETS[mods.pet].name : '', 'Досягнення': `${Object.keys(save.done).length} з ${Object.keys(GOALS).length}` };
   for (const b of buttonsEl.children) { const name = b.textContent, icon = document.createElement('em'), note = document.createElement('small'); icon.textContent = MENU_ICONS[name]; note.textContent = small[name] || ''; b.replaceChildren(icon, name, note); }
   $('wallet').replaceChildren(...[`💰 ${save.coins}`, `⏱ Рекорд ${formatTime(best)}`].map(t => Object.assign(document.createElement('span'), { textContent: t }))); if (canFull()) $('wallet').prepend(fullButton()); if (/^http/.test(location.protocol)) $('wallet').prepend(langButton(), ...(online.inside ? [] : [melodixButton()])); else $('wallet').prepend(langButton());
+  if (online.site) $('wallet').prepend(online.profile());
   $('hints').textContent = 'WASD, стрілки або миша: рух   ·   Shift: ривок   ·   Пробіл: ульта   ·   1-4: будівлі   ·   Esc: пауза   ·   M: звук' + (isApp ? '   ·   F11: на весь екран' : '');
   $('skins').replaceChildren(...modControls().slice(1));
   if (!portraits) paintPortraits();
@@ -2015,7 +2025,7 @@ function hit(e, damage, fromUlt = false) {
   player.bestStreak = Math.max(player.bestStreak, ++player.streak);
   if (player.streak >= player.streakNext) { const coins = Math.min(300, Math.round(player.streakNext / 10)); banner(`Серія ${player.streakNext}! +${coins} монет і еліксир`); sound('level'); player.bonus += coins; player.elixir = Math.min(10, player.elixir + 3); player.streakNext *= 2; }
   // Лікування й заряд за вбивства обмежені на секунду, інакше орди робили б героя безсмертним
-  const heal = Math.min(player.vampire, player.healRoom); player.healRoom -= heal;
+  const heal = Math.min(player.vampire * healing(), player.healRoom); player.healRoom -= heal;
   player.hp = Math.min(player.maxHp, player.hp + heal);
   const charge = Math.min(ULT_CHARGE * player.ultRate * (fromUlt ? 0.4 : 1), player.chargeRoom); player.chargeRoom -= charge;
   player.charge = Math.min(100, player.charge + charge);
@@ -2113,7 +2123,7 @@ function blast(x, y, r, damage) {
 }
 function hurtPlayer(damage, by) {
   if (player.hurt > 0 || player.safe > 0) return;
-  player.hp -= damage * player.armor * (player.ride ? 0.6 : 1); player.streak = 0; player.streakNext = 200; player.calm *= 0.4; player.hurt = 0.4; player.hits++; player.killer = by || player.killer; sound('hurt');
+  player.hp -= damage * player.armor * (player.ride ? 0.6 : 1); player.streak = 0; player.streakNext = 200; player.calm *= 0.4; player.hurt = 0.4; player.woundAt = time; player.hits++; player.killer = by || player.killer; sound('hurt');
   if (has('thorns')) zones.push({ kind: 'wave', x: player.x, y: player.y, t: 0, r: 230, time: 0.4, damage: ultPower(1), hits: new Set() });
 }
 
@@ -2213,7 +2223,7 @@ function updateBullets(dt) {
     const blade = { x: player.x + Math.cos(bladeAngle(i)) * BLADE_RADIUS, y: player.y + Math.sin(bladeAngle(i)) * BLADE_RADIUS };
     for (const e of enemies) if (time > (e.bladeTime || 0) && near(e, blade, e.r + 16)) { e.bladeTime = time + 0.35; hit(e, player.damage * 0.8); }
   }
-  player.hp = Math.min(player.maxHp, player.hp + player.regen * dt);
+  player.hp = Math.min(player.maxHp, player.hp + player.regen * healing() * dt);
 }
 
 // ===== Поява мобів =====
@@ -2222,10 +2232,10 @@ function spawnEnemy(type, angle = Math.random() * Math.PI * 2, { main, mini, eli
   const e = ENEMIES[type];
   if (enemies.length >= MAX_ENEMIES && !e.boss) return;
   const size = (mini ? 0.55 : elite ? 1.3 : 1) * (e.boss ? 1 : rules.size || 1);
-  const hp = e.hp * (1 + 0.3 * player.pressure) * rage() * (1 + stageTime / 240) * (e.boss ? BOSS_GROWTH ** (tier() - 1) / Math.sqrt(main ? bossCount(stage) : 1) * (mini ? 0.18 : 1) : HP_GROWTH ** (tier() - 1)) * (elite ? 5 : 1) * MODES[mods.mode].hp * (twist.hp || 1) * (rules.hp || 1);
+  const hp = e.hp * (1 + HEAT.hp * player.heat) * (1 + 0.3 * player.pressure) * rage() * (1 + stageTime / 240) * (e.boss ? BOSS_GROWTH ** (tier() - 1) / Math.sqrt(main ? bossCount(stage) : 1) * (mini ? 0.18 : 1) : HP_GROWTH ** (tier() - 1)) * (elite ? 5 : 1) * MODES[mods.mode].hp * (twist.hp || 1) * (rules.hp || 1);
   const from = at || player, dist = at ? at.r + 20 : main ? 430 : SPAWN_DISTANCE;
-  const m = { ...e, type, main, elite, size, hp, maxHp: hp, r: e.r * size, xp: (mini ? 12 : e.xp * (elite ? 4 : 1)) * (main && hunt() ? 4 : 1) * (rules.xp || 1), speed: e.speed * (1 + 0.04 * player.pressure) * (twist.speed || 1) * (rules.speed || 1) * Math.min(1.6, 1 + 0.025 * (stage - 1) + 0.02 * Math.max(0, time / 60 - RAGE_AFTER)),
-    damage: e.damage * rage() * DAMAGE_GROWTH ** (tier() - 1) * (elite ? 1.5 : 1) * MODES[mods.mode].damage * (twist.damage || 1) * (rules.damage || 1),
+  const m = { ...e, type, main, elite, size, hp, maxHp: hp, r: e.r * size, xp: (mini ? 12 : e.xp * (elite ? 4 : 1)) * (main && hunt() ? 4 : 1) * (rules.xp || 1), speed: e.speed * (1 + HEAT.speed * player.heat) * (1 + 0.04 * player.pressure) * (twist.speed || 1) * (rules.speed || 1) * Math.min(1.6, 1 + 0.025 * (stage - 1) + 0.02 * Math.max(0, time / 60 - RAGE_AFTER)),
+    damage: e.damage * (1 + HEAT.damage * player.heat) * rage() * DAMAGE_GROWTH ** (tier() - 1) * (elite ? 1.5 : 1) * MODES[mods.mode].damage * (twist.damage || 1) * (rules.damage || 1),
     step: Math.random() * 6, yaw: 0, flash: 0, frozen: 0, drop: main ? 1.2 : 0, dash: 0, spin: 0, x: from.x + Math.cos(angle) * dist, y: from.y + Math.sin(angle) * dist };
   if (e.shot) m.shot = e.shot * (0.5 + Math.random());
   enemies.push(m); return m;
@@ -2250,7 +2260,7 @@ function spawnWaves(dt) {
   spawnTimer -= dt; hordeTimer -= dt * (boss ? 0.6 : 1);
   for (const [type, angle, extra] of spawnQueue.splice(0)) spawnEnemy(type, angle, extra);
   if (spawnTimer <= 0) {
-    const pack = hunt() ? 3 + Math.floor(stage / 2) : 3 + Math.floor(stage * 2 + stageTime / 10), angle = Math.random() * Math.PI * 2, eliteChance = Math.min(0.12, 0.01 * stage) * (twist.elite || 1) * (rules.elite || 1);
+    const pack = hunt() ? 3 + Math.floor(stage / 2) : 3 + Math.floor(stage * 2 + stageTime / 10), angle = player.moving && Math.random() < 0.2 + 0.5 * player.heat ? Math.PI / 2 - player.yaw + (Math.random() - 0.5) * 1.3 : Math.random() * Math.PI * 2, eliteChance = Math.min(0.12, 0.01 * stage) * (twist.elite || 1) * (rules.elite || 1);
     for (let i = 0; i < pack; i++) spawnEnemy(randomType(), angle + (Math.random() - 0.5) * 0.7, { elite: Math.random() < eliteChance });
     spawnTimer = Math.max(0.14, 0.6 - stageTime / 150 - stage * 0.05) * (boss ? 1.8 : 1);
   }
@@ -2310,9 +2320,9 @@ function strike(n, danger) {
 // Тиск: що довше героя ніхто не може поранити, то сильніше арена береться за нього. Рана послаблює тиск
 const CALM_STEP = 35;
 function updatePressure(dt) {
-  if (time < 60) return;
-  player.calm = Math.min(CALM_STEP * 6 + 10, player.calm + dt);
-  const now = Math.min(6, Math.floor(player.calm / CALM_STEP));
+  if (time < 60 - 45 * player.heat) return;
+  const step = CALM_STEP - 20 * player.heat; player.calm = Math.min(step * 6 + 10, player.calm + dt);
+  const now = Math.min(6, Math.floor(player.calm / step));
   if (now > player.pressure) { const coins = 25 * now; player.bonus += coins; banner(`Тебе ніхто не дістає! Тиск арени: ${now}`); sound('boss'); }
   player.pressure = now;
   if (now < 2 || player.victory === 'done' || (player.strikeWait -= dt) > 0) return;
@@ -2498,7 +2508,7 @@ function gameOver() {
   if (record) { if (game === 1) save.hunt = time; else if (game === 2) Object.assign(save.daily, { day: today(), best: time }); else { best = time; try { localStorage.setItem('arena-best', best); } catch {} } store(); }
   player.ride = null; for (let i = 0; i < 6; i++) puffUp(player.x * K, player.y * K, 1.6, 0, 0.9, 0.4, 1.5);
   show(record ? 'Новий рекорд!' : 'Гру закінчено',
-    `${player.killer ? `Тебе здолав: ${player.killer}\n` : ''}Світ: ${biome().name}\nБосів переможено: ${bossKills}\nЧас: ${formatTime(time)}\nВорогів знищено: ${kills}\nРекорд: ${formatTime(Math.max(top, time))}${player.daily ? `\nВиклик дня: +${player.daily} монет` : ''}\nНайдовша серія: ${player.bestStreak}${player.wrath ? `\nГнів арени: ${player.wrath}` : ''}\nМайстерність: ${mastery(SKINS[mods.skin].name)}${player.skillUp ? ` (+${player.skillUp})` : ''}\nЗароблено монет: ${earned}\nУсього монет: ${save.coins}${sparks ? `\nІскри Ігротеки: +${sparks} ✦` : ''}${newGoals.length ? `\nНові досягнення: ${newGoals.join(', ')}` : ''}`, [['Грати ще', start], ['📣 Поділитися', () => online.share(buttonsEl.children[1], ...result)], ['Крамниця', () => { menu(); shop(); }], ['Змінити героя', menu]]);
+    `${player.killer ? `Тебе здолав: ${player.killer}\n` : ''}Світ: ${biome().name}\nБосів переможено: ${bossKills}\nЧас: ${formatTime(time)}\nВорогів знищено: ${kills}\nРекорд: ${formatTime(Math.max(top, time))}${player.daily ? `\nВиклик дня: +${player.daily} монет` : ''}\nНайдовша серія: ${player.bestStreak}${player.wrath ? `\nГнів арени: ${player.wrath}` : ''}\nМайстерність: ${mastery(SKINS[mods.skin].name)}${player.skillUp ? ` (+${player.skillUp})` : ''}\nЗароблено монет: ${earned}\nУсього монет: ${save.coins}${sparks ? `\nІскри Ігротеки: +${sparks} ✦` : ''}${newGoals.length ? `\nНові досягнення: ${newGoals.join(', ')}` : ''}`, [['Грати ще', start], ['📣 Поділитися', () => online.share(buttonsEl.children[1], ...result)], ['Крамниця', () => { menu(); shop(); }], ['Змінити героя', menu], ...(online.site && !game && !online.nick() ? [['Зареєструватися', online.register]] : [])]);
 }
 
 function markFallen() { overlay.classList.toggle('fallen', state === 'over' && player.hp <= 0); }
@@ -2598,7 +2608,7 @@ function updateEnemies(dt) {
     const dx = player.x - e.x, dy = player.y - e.y, d = Math.hypot(dx, dy) || 1;
     if (e.type === 'thief' && (d > 1100 || time > e.leave)) { e.hp = 0; continue; } // втік
     if (d > 1150) { // відсталі моби з'являються з іншого боку
-      const a = Math.random() * Math.PI * 2;
+      const a = player.moving && Math.random() < 0.7 * player.heat ? Math.PI / 2 - player.yaw + (Math.random() - 0.5) * 1.6 : Math.random() * Math.PI * 2;
       e.x = player.x + Math.cos(a) * SPAWN_DISTANCE; e.y = player.y + Math.sin(a) * SPAWN_DISTANCE; continue;
     }
     e.yaw = Math.atan2(dx, dy) + (e.type === 'thief' ? Math.PI : 0);
@@ -2609,13 +2619,13 @@ function updateEnemies(dt) {
     if (!e.boss && e.type !== 'bat') pushOut(e);
     if (e.type === 'bat') { const w = Math.cos(e.step * 0.55 + e.maxHp) * 95 * dt; e.x -= dy / d * w; e.y += dx / d * w; }
     if (e.shot !== undefined && d < 520 && (e.shot -= dt) <= 0) {
-      const a = Math.atan2(dy, dx);
+      const [px, py] = ahead(d / (e.boss ? 260 : e.type === 'hunter' ? 290 : 190) * 0.8), a = Math.atan2(dy + py, dx + px);
       if (e.boss) ATTACKS[e.attack](e, a);
       else if (e.type === 'hunter') { e.shot = 2.4; for (const side of e.elite ? [-0.16, 0, 0.16] : [0]) enemyShoot(e, a + side, 290); }
       else { e.shot = 3; enemyShoot(e, a, 190); }
     }
-    if (e.type === 'spider' && !(e.dash > 0) && (e.rest = (e.rest ?? Math.random() * 2) - dt) <= 0 && d < 230) { e.rest = 3.2; e.dash = 0.78; e.dashAngle = Math.atan2(dy, dx); }
-    if (e.type === 'boar' && !(e.dash > 0) && (e.rest = (e.rest ?? 1) - dt) <= 0 && d < 330) { e.rest = 4; e.dash = 0.9; e.dashAngle = Math.atan2(dy, dx); }
+    if (e.type === 'spider' && !(e.dash > 0) && (e.rest = (e.rest ?? Math.random() * 2) - dt) <= 0 && d < 230) { const [px, py] = ahead(0.4); e.rest = 3.2; e.dash = 0.78; e.dashAngle = Math.atan2(dy + py, dx + px); }
+    if (e.type === 'boar' && !(e.dash > 0) && (e.rest = (e.rest ?? 1) - dt) <= 0 && d < 330) { const [px, py] = ahead(0.6); e.rest = 4; e.dash = 0.9; e.dashAngle = Math.atan2(dy + py, dx + px); }
     if (e.type === 'shaman' && (e.rest = (e.rest ?? 2) - dt) <= 0) {
       e.rest = 3; for (const o of enemies) if (!o.boss && o.hp > 0 && near(o, e, 150)) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.3);
       if (zones.length < 40) zones.push({ kind: 'ring', x: e.x, y: e.y, t: 0, r: 150, time: 0.5, rgb: [0.1, 0.9, 0.35] });
