@@ -3001,6 +3001,7 @@ $('cards').querySelector('section').append(...buildCards); $('streak').append(do
 document.body.classList.add('splash');
 function leaveSplash() { if (!$('splash')) return false; $('splash').remove(); document.body.classList.remove('splash'); initAudio(); sound('level'); return true; }
 $('splash').addEventListener('pointerdown', leaveSplash);
+online.gift(); addEventListener('hashchange', online.gift);
 // Меню з клавіатури: вгору й вниз ходять по пунктах, вліво й вправо змінюють клас
 function menuKeys(e) {
   if (state !== 'menu') return false;
