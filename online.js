@@ -40,15 +40,28 @@ const online = (() => {
     button.textContent = '✅ Скопійовано';
   }
   const el = (tag, text, cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+  const keep = text => { const v = text.trim().replace(/\s+/g, ' '); if ([...v].length < 2) return ''; set('arena-nick', v); return v; };
+  // Реєстрація: лише нік, без пошти й пароля. Забіг, зіграний до неї, теж потрапить у таблицю
+  function register() {
+    const had = nick(); state = 'shop';
+    show(had ? 'Мій профіль' : 'Реєстрація', 'Придумай нік, і твій рекорд з’явиться в таблиці гравців. Пошта й пароль не потрібні. Нік бачать усі', [['Назад', menu]]); overlay.className = 'shop board';
+    const form = el('form', ''), field = Object.assign(el('input', ''), { value: had, maxLength: 20, placeholder: 'Твій нік' }), go = el('button', had ? 'Зберегти' : 'Зареєструватися'), note = el('small', '');
+    field.dataset.raw = ''; for (const t of ['keydown', 'keyup']) field.addEventListener(t, e => e.stopPropagation());
+    form.append(field, go); form.onsubmit = async e => {
+      e.preventDefault(); const v = keep(field.value); if (!v) { note.textContent = 'Нік: від 2 до 20 символів'; return; }
+      go.disabled = true; await (sending = send()); await rpc('arena_rename', { p_player: id(), p_name: v }).catch(() => {}); if (form.isConnected) board();
+    };
+    $('text').after(form, note); boardParts = [form, note]; if (!touch) field.focus();
+  }
+  const profile = () => { const b = el('button', ''), name = nick(); b.id = 'profile'; if (name) { const s = el('span', name); s.dataset.raw = ''; b.append('👤 ', s); } else { b.className = 'new'; b.textContent = 'Реєстрація'; } b.onclick = () => { b.blur(); register(); }; return b; };
   // Екран рекордів: гра викликає його з меню
   async function board() {
     state = 'shop'; show('Рекорди гравців', 'Режим «Виживання». Твій нік і рекорд бачать усі', [['Назад', menu]]); overlay.className = 'shop wide board';
     const form = el('form', ''), field = Object.assign(el('input', ''), { value: nick(), maxLength: 20, placeholder: 'Твій нік' }), save = el('button', 'Зберегти'), note = el('small', ''), list = el('div', 'Завантажую…', 'rows');
     field.dataset.raw = ''; for (const t of ['keydown', 'keyup']) field.addEventListener(t, e => e.stopPropagation()); // літери не керують грою
     form.append(field, save); form.onsubmit = async e => {
-      e.preventDefault(); const v = field.value.trim().replace(/\s+/g, ' ');
-      if ([...v].length < 2) { note.textContent = 'Нік: від 2 до 20 символів'; return; }
-      set('arena-nick', v); note.textContent = 'Нік збережено. Зіграй у «Виживання», і рекорд з’явиться тут';
+      e.preventDefault(); const v = keep(field.value); if (!v) { note.textContent = 'Нік: від 2 до 20 символів'; return; }
+      note.textContent = 'Нік збережено. Зіграй у «Виживання», і рекорд з’явиться тут';
       await (sending = send()); rpc('arena_rename', { p_player: id(), p_name: v }).catch(() => {}).then(fill);
     };
     async function fill() {
@@ -78,5 +91,5 @@ const online = (() => {
   }
   // Повний екран у Telegram вмикає сам Telegram (версія 8.0+); інакше гра пробує звичайний спосіб
   const full = () => { if (!tg?.isVersionAtLeast('8.0')) return false; if (tg.isFullscreen) tg.exitFullscreen(); else tg.requestFullscreen(); return true; };
-  return { site, inside, full, begin, finish, sparks, share, board, clear };
+  return { site, inside, full, begin, finish, sparks, share, board, register, profile, nick, clear };
 })();
