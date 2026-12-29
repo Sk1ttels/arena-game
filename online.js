@@ -40,6 +40,15 @@ const online = (() => {
     button.textContent = '✅ Скопійовано';
   }
   const el = (tag, text, cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+  // Особистий подарунок власника гри: таємне посилання #gift=… відкриває всі скіни в цьому браузері. Тут лише відбиток ключа
+  const GIFT = 'cac807482209c8da05521dc5c8ed39c3c44057950027c7efa9a21d833c4dfc7c';
+  async function gift() {
+    const key = location.hash.match(/^#gift=([\w-]{20,64})$/)?.[1]; if (!site || !key || !crypto.subtle) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    const mark = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (mark !== GIFT) return;
+    for (const k in GUNS) save.guns[k] = true; for (const a of AURAS) if (a[2]) save.auras[a[0]] = true; store(); if (state === 'menu') menu();
+  }
   const keep = text => { const v = text.trim().replace(/\s+/g, ' '); if ([...v].length < 2) return ''; set('arena-nick', v); return v; };
   // Реєстрація: лише нік, без пошти й пароля. Забіг, зіграний до неї, теж потрапить у таблицю
   function register() {
@@ -91,5 +100,5 @@ const online = (() => {
   }
   // Повний екран у Telegram вмикає сам Telegram (версія 8.0+); інакше гра пробує звичайний спосіб
   const full = () => { if (!tg?.isVersionAtLeast('8.0')) return false; if (tg.isFullscreen) tg.exitFullscreen(); else tg.requestFullscreen(); return true; };
-  return { site, inside, full, begin, finish, sparks, share, board, register, profile, nick, clear };
+  return { site, inside, full, begin, finish, sparks, share, board, register, profile, nick, gift, clear };
 })();
